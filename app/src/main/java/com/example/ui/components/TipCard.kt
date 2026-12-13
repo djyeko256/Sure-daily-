@@ -113,6 +113,21 @@ fun TipCard(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+
+          if (tip.isAiGenerated) {
+            Surface(
+              color = MaterialTheme.colorScheme.primaryContainer,
+              shape = RoundedCornerShape(6.dp),
+            ) {
+              Text(
+                text = stringResource(R.string.ai_badge_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+              )
+            }
+          }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

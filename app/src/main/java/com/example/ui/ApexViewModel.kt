@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
@@ -13,6 +14,8 @@ import com.example.model.OverallStats
 import com.example.model.PackageStats
 import com.example.model.TipPackage
 import com.example.model.TipStatus
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,14 +24,24 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val TAG = "ApexViewModel"
+
 enum class DateFilter(val label: String) {
   TODAY("Today"),
   HISTORY("History"),
   SAVED("Tracked"),
 }
 
+sealed interface AiGenerationState {
+  data object Idle : AiGenerationState
+  data object Loading : AiGenerationState
+  data object Success : AiGenerationState
+  data class Error(val message: String) : AiGenerationState
+}
+
 data class ApexUiState(
   val isLoading: Boolean = true,
+  val aiGenerationState: AiGenerationState = AiGenerationState.Idle,
   val todayDisplayDate: String = DateUtils.todayDateKey(),
   val selectedPackageFilter: TipPackage? = null,
   val selectedDateFilter: DateFilter = DateFilter.TODAY,
@@ -57,9 +70,11 @@ class ApexViewModel(application: Application) : AndroidViewModel(application) {
     TipRepository(AppDatabase.getInstance(application).bettingTipDao())
 
   private val filters = MutableStateFlow(FilterSelection())
+  private val aiState = MutableStateFlow<AiGenerationState>(AiGenerationState.Idle)
+  private var variantCounter = 0
 
   val uiState: StateFlow<ApexUiState> =
-    combine(repository.allTips, filters) { tips, selection ->
+    combine(repository.allTips, filters, aiState) { tips, selection, currentAiState ->
         val todayKey = DateUtils.todayDateKey()
         val filtered =
           tips.filter { tip ->
@@ -79,6 +94,7 @@ class ApexViewModel(application: Application) : AndroidViewModel(application) {
 
         ApexUiState(
           isLoading = false,
+          aiGenerationState = currentAiState,
           todayDisplayDate = todayKey,
           selectedPackageFilter = selection.packageFilter,
           selectedDateFilter = selection.dateFilter,
@@ -103,7 +119,46 @@ class ApexViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   fun checkDailyTipsRollover() {
-    viewModelScope.launch { repository.ensureDailyTipsSeeded() }
+    if (aiState.value is AiGenerationState.Loading) return
+    viewModelScope.launch {
+      try {
+        repository.ensureHistoryAndSettlePastDays()
+        if (!repository.hasAiTipsForToday()) {
+          generateDailyAiTipsInternal(variantNumber = 0)
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.e(TAG, "Failed daily rollover check", e)
+        aiState.value =
+          AiGenerationState.Error(e.localizedMessage ?: "Failed to check daily AI tips.")
+      }
+    }
+  }
+
+  fun regenerateDailyAiTips() {
+    if (aiState.value is AiGenerationState.Loading) return
+    variantCounter += 1
+    val nextVariant = variantCounter
+    viewModelScope.launch { generateDailyAiTipsInternal(variantNumber = nextVariant) }
+  }
+
+  private suspend fun generateDailyAiTipsInternal(variantNumber: Int) {
+    aiState.value = AiGenerationState.Loading
+    try {
+      repository.generateAndSaveTodayAiTips(variantNumber = variantNumber)
+      aiState.value = AiGenerationState.Success
+    } catch (e: TimeoutCancellationException) {
+      Log.e(TAG, "Gemini daily tips generation timed out", e)
+      aiState.value =
+        AiGenerationState.Error("AI tip generation timed out. Check connection and retry.")
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Log.e(TAG, "Gemini daily tips generation failed", e)
+      aiState.value =
+        AiGenerationState.Error(e.localizedMessage ?: "AI tip generation failed. Please retry.")
+    }
   }
 
   fun selectPackageFilter(tipPackage: TipPackage?) {

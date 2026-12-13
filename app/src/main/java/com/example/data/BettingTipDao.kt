@@ -18,6 +18,9 @@ interface BettingTipDao {
   @Query("SELECT COUNT(*) FROM betting_tips WHERE dateKey = :dateKey")
   suspend fun countForDate(dateKey: String): Int
 
+  @Query("SELECT COUNT(*) FROM betting_tips WHERE dateKey = :dateKey AND isAiGenerated = 1")
+  suspend fun countAiForDate(dateKey: String): Int
+
   @Query("SELECT * FROM betting_tips WHERE dateKey < :todayKey AND status = :pendingStatus")
   suspend fun getPastPendingTips(
     todayKey: String,
@@ -35,6 +38,12 @@ interface BettingTipDao {
 
   @Query("UPDATE betting_tips SET isBookmarked = :bookmarked WHERE id = :tipId")
   suspend fun updateBookmarked(tipId: Long, bookmarked: Boolean)
+
+  @Query("DELETE FROM betting_tips WHERE dateKey = :dateKey AND isBookmarked = 0")
+  suspend fun deleteUnbookmarkedForDate(dateKey: String)
+
+  @Query("SELECT * FROM betting_tips WHERE dateKey = :dateKey")
+  suspend fun getTipsForDate(dateKey: String): List<BettingTipEntity>
 
   @Query("DELETE FROM betting_tips WHERE id = :tipId")
   suspend fun deleteById(tipId: Long)

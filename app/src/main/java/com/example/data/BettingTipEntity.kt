@@ -21,6 +21,7 @@ data class BettingTipEntity(
   val analysisNote: String,
   val isBookmarked: Boolean = false,
   val isUserCustom: Boolean = false,
+  val isAiGenerated: Boolean = false,
   val createdAtMillis: Long = System.currentTimeMillis(),
 )
 

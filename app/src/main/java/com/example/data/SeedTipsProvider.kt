@@ -314,13 +314,18 @@ object SeedTipsProvider {
     )
 
   fun buildInitial14DaySeed(): List<BettingTipEntity> {
-    val all = mutableListOf<BettingTipEntity>()
-    for (daysAgo in 13 downTo 1) {
-      val dateKey = DateUtils.dateKeyDaysAgo(daysAgo)
-      all.addAll(generateSlateForDate(dateKey = dateKey, daysAgo = daysAgo, isToday = false))
-    }
+    val all = build14DayHistoryOnly().toMutableList()
     all.addAll(generateSlateForDate(dateKey = DateUtils.todayDateKey(), daysAgo = 0, isToday = true))
     return all
+  }
+
+  fun build14DayHistoryOnly(): List<BettingTipEntity> {
+    val history = mutableListOf<BettingTipEntity>()
+    for (daysAgo in 13 downTo 1) {
+      val dateKey = DateUtils.dateKeyDaysAgo(daysAgo)
+      history.addAll(generateSlateForDate(dateKey = dateKey, daysAgo = daysAgo, isToday = false))
+    }
+    return history
   }
 
   fun generateDailySlateForToday(dateKey: String): List<BettingTipEntity> =

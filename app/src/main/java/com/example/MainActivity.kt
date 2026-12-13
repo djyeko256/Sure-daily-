@@ -50,6 +50,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.ai.configureAppCheck
 import com.example.ui.ApexViewModel
 import com.example.ui.components.TipDetailBottomSheet
 import com.example.ui.navigation.ApexRoutes
@@ -61,6 +62,7 @@ import com.example.ui.theme.ApexOddsTheme
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    configureAppCheck(this, intent)
     enableEdgeToEdge()
     setContent {
       ApexOddsTheme(darkTheme = true) {
@@ -208,7 +210,7 @@ fun ApexOddsApp(viewModel: ApexViewModel = viewModel()) {
                 onSelectPackageFilter = viewModel::selectPackageFilter,
                 onOpenTipDetail = { tip -> viewModel.openTipDetail(tip.id) },
                 onToggleBookmark = viewModel::toggleBookmark,
-                onRefreshDailyTips = viewModel::checkDailyTipsRollover,
+                onRefreshDailyTips = viewModel::regenerateDailyAiTips,
               )
             }
             composable(ApexRoutes.ROUTE_PACKAGES) {

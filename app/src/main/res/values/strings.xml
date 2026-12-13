@@ -83,9 +83,12 @@
     <string name="cd_customer_care">Customer care support icon</string>
     <string name="cd_copy_care_number">Copy customer care WhatsApp number</string>
 
-    <!-- Daily Drop -->
-    <string name="daily_drop_title">Daily Tips Drop Active</string>
-    <string name="daily_drop_subtitle">%1$d fresh slips across all 5 packages • %2$s</string>
-    <string name="action_refresh_daily">Refresh</string>
-    <string name="cd_refresh_daily">Refresh daily tips</string>
+    <!-- Daily AI Drop -->
+    <string name="daily_drop_title">AI Daily Tips Drop</string>
+    <string name="daily_drop_subtitle">%1$d AI slips across all 5 packages • %2$s</string>
+    <string name="daily_drop_generating">Generating today\'s AI tips across 5 packages…</string>
+    <string name="action_refresh_daily">Generate AI</string>
+    <string name="action_retry">Retry</string>
+    <string name="cd_refresh_daily">Generate fresh daily AI tips</string>
+    <string name="ai_badge_label">AI</string>
 </resources>

@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.FilterListOff
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.BettingTipEntity
 import com.example.model.TipPackage
+import com.example.ui.AiGenerationState
 import com.example.ui.ApexUiState
 import com.example.ui.DateFilter
 import com.example.ui.components.CustomerCareCompactBar
@@ -81,14 +85,27 @@ fun DailyTipsScreen(
       HeroStadiumBanner(uiState = uiState)
     }
 
-    // Daily Drop Active Indicator
+    // Daily AI Drop Active Indicator
+    val isGeneratingAi = uiState.aiGenerationState is AiGenerationState.Loading
+    val aiError = (uiState.aiGenerationState as? AiGenerationState.Error)?.message
+
     item {
       val todayCount = uiState.allTips.count { it.dateKey == uiState.todayDisplayDate }
       DailyDropBanner(
         todayDisplayDate = uiState.todayDisplayDate,
         todayTipCount = todayCount,
+        isGenerating = isGeneratingAi,
         onRefresh = onRefreshDailyTips,
       )
+    }
+
+    if (aiError != null) {
+      item {
+        AiErrorBanner(
+          message = aiError,
+          onRetry = onRefreshDailyTips,
+        )
+      }
     }
 
     // Today / History / Tracked Segmented Selector
@@ -165,7 +182,11 @@ fun DailyTipsScreen(
 
     if (uiState.filteredTips.isEmpty()) {
       item {
-        EmptyTipsState()
+        if (isGeneratingAi && uiState.selectedDateFilter == DateFilter.TODAY) {
+          AiGeneratingPlaceholderCard()
+        } else {
+          EmptyTipsState()
+        }
       }
     } else {
       items(
@@ -345,10 +366,11 @@ private fun EmptyTipsState() {
 private fun DailyDropBanner(
   todayDisplayDate: String,
   todayTipCount: Int,
+  isGenerating: Boolean,
   onRefresh: () -> Unit,
 ) {
   Surface(
-    onClick = onRefresh,
+    onClick = { if (!isGenerating) onRefresh() },
     shape = RoundedCornerShape(12.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, PitchEmerald.copy(alpha = 0.4f)),
@@ -377,7 +399,12 @@ private fun DailyDropBanner(
             color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
-            text = stringResource(R.string.daily_drop_subtitle, todayTipCount, todayDisplayDate),
+            text =
+              if (isGenerating) {
+                stringResource(R.string.daily_drop_generating)
+              } else {
+                stringResource(R.string.daily_drop_subtitle, todayTipCount, todayDisplayDate)
+              },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -387,18 +414,27 @@ private fun DailyDropBanner(
       Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.testTag("generate_ai_tips_button"),
       ) {
         Row(
           modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-          Icon(
-            imageVector = Icons.Rounded.Refresh,
-            contentDescription = stringResource(R.string.cd_refresh_daily),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(14.dp),
-          )
+          if (isGenerating) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(13.dp),
+              strokeWidth = 2.dp,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          } else {
+            Icon(
+              imageVector = Icons.Rounded.Refresh,
+              contentDescription = stringResource(R.string.cd_refresh_daily),
+              tint = MaterialTheme.colorScheme.onPrimaryContainer,
+              modifier = Modifier.size(14.dp),
+            )
+          }
           Text(
             text = stringResource(R.string.action_refresh_daily),
             style = MaterialTheme.typography.labelSmall,
@@ -406,6 +442,80 @@ private fun DailyDropBanner(
             fontWeight = FontWeight.Bold,
           )
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun AiGeneratingPlaceholderCard() {
+  Surface(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+    color = MaterialTheme.colorScheme.surface,
+    shape = MaterialTheme.shapes.medium,
+    border = BorderStroke(1.dp, PitchEmerald.copy(alpha = 0.35f)),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(28.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      CircularProgressIndicator(
+        modifier = Modifier.size(32.dp),
+        color = PitchEmerald,
+        strokeWidth = 3.dp,
+      )
+      Text(
+        text = stringResource(R.string.daily_drop_generating),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
+@Composable
+private fun AiErrorBanner(
+  message: String,
+  onRetry: () -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color = MaterialTheme.colorScheme.errorContainer,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+    modifier = Modifier.fillMaxWidth().testTag("ai_error_banner"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.weight(1f),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.WarningAmber,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onErrorContainer,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = message,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+      }
+      TextButton(
+        onClick = onRetry,
+        modifier = Modifier.testTag("ai_retry_button"),
+      ) {
+        Text(
+          text = stringResource(R.string.action_retry),
+          color = MaterialTheme.colorScheme.onErrorContainer,
+          fontWeight = FontWeight.Bold,
+        )
       }
     }
   }
