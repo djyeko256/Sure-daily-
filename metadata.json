@@ -1,0 +1,6 @@
+{
+  "name": "Sure Dally",
+  "description": "Daily sports betting tips across Free, Odd 2, Odd 4+, VIP 10+, and Mega VIP 50+ packages with live success rate tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

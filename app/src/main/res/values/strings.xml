@@ -1,0 +1,91 @@
+<resources>
+    <string name="app_name">Sure Dally</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_daily_tips">Daily Tips</string>
+    <string name="nav_packages">Packages</string>
+    <string name="nav_success_rates">Success</string>
+
+    <!-- Header & Hero -->
+    <string name="hero_subtitle">DAILY MATCH ANALYTICS &amp; TRACKER</string>
+    <string name="hero_today_board">Today\'s Active Board</string>
+    <string name="hero_win_rate_label">Overall Hit Rate</string>
+    <string name="hero_units_label">Net Units</string>
+    <string name="hero_streak_label">Best Streak</string>
+
+    <!-- Package Titles & Descriptions -->
+    <string name="pkg_free_tips_title">1. Free Tips</string>
+    <string name="pkg_free_tips_short">Free Tips</string>
+    <string name="pkg_free_tips_desc">Daily high-confidence single selections curated for steady consistency.</string>
+
+    <string name="pkg_odd_2_title">2. Odd 2 Free</string>
+    <string name="pkg_odd_2_short">Odd 2 Free</string>
+    <string name="pkg_odd_2_desc">Balanced 2.00+ daily doubles combining top European value markets.</string>
+
+    <string name="pkg_odd_4_title">3. Odd 4 Plus</string>
+    <string name="pkg_odd_4_short">Odd 4 Plus</string>
+    <string name="pkg_odd_4_desc">Multi-match 4.00+ value combos targeting strong goal and result edges.</string>
+
+    <string name="pkg_vip_10_title">4. VIP Odd 10+</string>
+    <string name="pkg_vip_10_short">VIP Odd 10+</string>
+    <string name="pkg_vip_10_desc">High-yield 10.00+ accumulator slips built from deep form &amp; xG splits.</string>
+
+    <string name="pkg_mega_vip_50_title">5. Mega VIP Odd 50+</string>
+    <string name="pkg_mega_vip_50_short">Mega VIP 50+</string>
+    <string name="pkg_mega_vip_50_desc">Ultra 50.00+ multi-league accumulator designed for maximum upside.</string>
+
+    <!-- Filter & Actions -->
+    <string name="filter_all_packages">All Tiers</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_history">History</string>
+    <string name="filter_saved">Tracked</string>
+    <string name="action_view_package_tips">View Package Tips</string>
+    <string name="action_unlock_vip_preview">Reveal VIP Slip</string>
+    <string name="action_hide_vip_preview">Hide VIP Slip</string>
+    <string name="action_mark_won">Won</string>
+    <string name="action_mark_lost">Lost</string>
+    <string name="action_mark_pending">Pending</string>
+    <string name="action_mark_void">Void</string>
+    <string name="action_close">Close</string>
+
+    <!-- Status Labels -->
+    <string name="status_won">WON</string>
+    <string name="status_lost">LOST</string>
+    <string name="status_pending">PENDING</string>
+    <string name="status_void">VOID</string>
+
+    <!-- Stats Screen -->
+    <string name="stats_screen_title">Success Rate Tracker</string>
+    <string name="stats_screen_subtitle">Verified win rates &amp; ROI across all 5 packages</string>
+    <string name="stats_trend_title">14-Day Cumulative Hit Rate</string>
+    <string name="stats_package_breakdown_title">Package Performance Breakdown</string>
+    <string name="stats_ledger_title">Settled Results Ledger</string>
+
+    <!-- Empty States & Errors -->
+    <string name="empty_tips_title">No tips match this filter</string>
+    <string name="empty_tips_subtitle">Switch package tier or date filter to view available tips.</string>
+    <string name="disclaimer_notice">Informational sports analytics &amp; odds tracking only. No real-money wagering.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_stadium">Football stadium pitch under night floodlights</string>
+    <string name="cd_vip_crest">VIP gold analytics trophy emblem</string>
+    <string name="cd_bookmark_tip">Toggle tracked slip bookmark</string>
+    <string name="cd_package_icon">Package tier badge icon</string>
+
+    <!-- Customer Care -->
+    <string name="customer_care_title">Customer Care</string>
+    <string name="customer_care_whatsapp_label">WhatsApp: %1$s</string>
+    <string name="customer_care_subtitle">Need help with daily packages, VIP slips, or tip results? Reach our support desk directly on WhatsApp.</string>
+    <string name="action_chat_whatsapp">Chat on WhatsApp</string>
+    <string name="action_whatsapp_short">WhatsApp</string>
+    <string name="action_call_care">Call</string>
+    <string name="toast_care_number_copied">Customer care number %1$s copied</string>
+    <string name="cd_customer_care">Customer care support icon</string>
+    <string name="cd_copy_care_number">Copy customer care WhatsApp number</string>
+
+    <!-- Daily Drop -->
+    <string name="daily_drop_title">Daily Tips Drop Active</string>
+    <string name="daily_drop_subtitle">%1$d fresh slips across all 5 packages • %2$s</string>
+    <string name="action_refresh_daily">Refresh</string>
+    <string name="cd_refresh_daily">Refresh daily tips</string>
+</resources>
